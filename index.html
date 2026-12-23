@@ -120,9 +120,11 @@ const G=[
 {id:'son',n:'Спокойный вечер и сон',d:'Привычки, которые помогают высыпаться',p:['Старайтесь ложиться и вставать в одно и то же время.','Кофе и крепкий чай лучше оставить на первую половину дня.','За час до сна приглушите свет и уберите телефон.']}];
 const li=(a,k,j,t,d)=>`<button class="li" ${a}><span class="ico" style="background:${['#f2c6cf','#cfdcae','#f7dde2','#a9c46c'][j%4]}">${ic(k)}</span><span><h3>${t}</h3><small>${d}</small></span>${ic('next')}</button>`;
 const atab=n=>`<button class="link" data-go="me">Назад в профиль</button><div class="tabs">${[['admin','Рецепт'],['sections','Разделы']].map(([k,l],j)=>`<button data-go="${k}" aria-pressed="${j===n}">${l}</button>`).join('')}</div>`;
+// по времени на телефоне: ночь с 00:00, утро с 06:00, день с 12:00, вечер с 18:00
+const hello=()=>['Доброй ночи','Доброе утро','Добрый день','Добрый вечер'][Math.floor(new Date().getHours()/6)];
 const V={
 sections(){return `${atab(1)}<h1 style="margin-top:20px">Разделы</h1><p style="margin-top:8px;color:var(--mute)">Создайте тему в закрытой группе, и бот сам добавит такой же раздел в приложение.</p><label class="f">Название темы<input id="a-t" data-d="t" maxlength="40" autocomplete="off" placeholder="Супы" value="${esc(S.d.t||'')}"></label><button class="main" style="margin-top:12px" data-topic="1">Создать тему в группе</button><p class="note" style="margin-top:10px">Эта кнопка нужна только прототипу: она заменяет действие в Telegram.</p><div class="head"><h2>В приложении</h2></div>${[...allCats()].reverse().map(([k,v])=>`<label class="sw"><span>${v}<br><small>${CAT[k]?cnt(R.filter(r=>inCat(r,k)).length):'Из темы в группе, пока пусто'}</small></span><input type="checkbox" id="s-${k}" data-sec="${k}" ${S.off.includes(k)?'':'checked'}></label>`).join('')}<p class="note">Выключенный раздел не виден участницам. Если удалить тему в группе, раздел останется: Telegram не сообщает боту об удалении, поэтому его нужно скрыть здесь.</p>`},
-today(){const h=now.getHours(),g=h<5?'Доброй ночи':h<12?'Доброе утро':h<18?'Добрый день':'Добрый вечер';return `<button class="hello" data-go="me"><span class="ava">${ic('me')}</span><span>${g}!<br><small>Профиль и доступ</small></span></button><h1 style="font-size:29px">Женская территория</h1>${top()}<div id="l">${list()}</div>`},
+today(){return `<button class="hello" data-go="me"><span class="ava">${ic('me')}</span><span><span id="hi">${hello()}!</span><br><small>Профиль и доступ</small></span></button><h1 style="font-size:29px">Женская территория</h1>${top()}<div id="l">${list()}</div>`},
 recipes(){return `<h1>Каталог</h1>${top()}<div id="l">${list()}</div>`},
 guides(){return `<h1>Гайды</h1><p style="color:var(--mute);margin:6px 0 10px">Короткие материалы о питании и образе жизни</p>${G.map((g,j)=>li('data-go="g-'+g.id+'"','guides',j,g.n,S.full||g.free?g.d:'По доступу')).join('')}<p class="note">Темы и тексты условные, для примера.</p>`},
 guide(g){return `<button class="link" data-back="1">Назад к гайдам</button><h1 style="margin:8px 0 10px">${g.n}</h1><p class="it">${g.d}</p>${S.full||g.free?`<div class="txt">${g.p.map(x=>`<p>${x}</p>`).join('')}</div><p class="note">Текст условный, его заменит ваш материал.</p>`:gate('Гайд открыт участницам','В доступ входят все гайды, рецепты, закрытый канал и чат.')}`},
@@ -146,5 +148,6 @@ const topic=()=>{const n=(S.d.t||'').trim();if(!n)return toast('Сначала �
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='a-t')topic()});
 document.addEventListener('change',e=>{const sk=e.target.dataset.sec;if(sk){S.off=flip(S.off,sk);save();return}const k=e.target.dataset.done;if(k){S.done=flip(S.done,k);save()}});
 document.addEventListener('input',e=>{const k=e.target.dataset.d;if(k){S.d[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;save()}if(e.target.id==='q'){S.q=e.target.value;$('l').innerHTML=list();save()}});
-addEventListener('hashchange',draw);draw();
+addEventListener('hashchange',draw);
+document.addEventListener('visibilitychange',()=>{if($('hi'))$('hi').textContent=hello()+'!'});draw();
 }</script></body></html>
